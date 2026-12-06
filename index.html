@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Encuesta 2030">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Encuesta Plan 2030 · Villahermosa</title>
+<style>
+  :root{
+    --pri:#0E7C86; --pri-d:#0A4F5C; --pri-l:#E3F3F5; --acc:#F2B544;
+    --ok:#2E9D5B; --warn:#D98E04; --bad:#C8423B; --txt:#1F2D33; --mut:#6B7C83;
+    --bg:#F4F8F9; --card:#FFFFFF; --line:#DCE6E9; --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--pri),var(--pri-d));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header img{width:42px;height:42px;border-radius:10px}
+  header .t{flex:1;line-height:1.15}
+  header .t b{font-size:18px;display:block}
+  header .t small{opacity:.85;font-size:13px}
+  .pill{font-size:12px;padding:5px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+  .pill.on{background:#D7F5E3;color:#17643A}
+  .pill.off{background:#FFE3E0;color:#9B2A23}
+  main{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  h2{font-size:22px;margin:6px 4px 14px;color:var(--pri-d)}
+  h3{font-size:16px;margin:0 0 10px}
+  label.q{display:block;font-weight:600;margin-bottom:12px;line-height:1.35}
+  label.q .req{color:var(--bad)}
+  select,input[type=text]{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--txt);appearance:none;-webkit-appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,#7a8a90 50%),linear-gradient(135deg,#7a8a90 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+  select:focus,input:focus{outline:none;border-color:var(--pri)}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;user-select:none;background:#fff}
+  .opt input{width:22px;height:22px;accent-color:var(--pri);margin:0;flex:none}
+  .opt.sel{border-color:var(--pri);background:var(--pri-l)}
+  .opt.nl span{color:var(--mut);font-style:italic}
+  .opt.dis{opacity:.45;cursor:not-allowed;background:#f3f3f3}
+  .opt .cnt{margin-left:auto;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:#EEF3F4;color:var(--mut)}
+  .opt .cnt.full{background:#FFE3E0;color:var(--bad)}
+  .otro{margin-top:4px;margin-bottom:8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;font-size:17px;font-weight:700;padding:15px 18px;cursor:pointer;background:var(--pri);color:#fff;width:100%}
+  .btn:active{transform:scale(.98)}
+  .btn.sec{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+  .btn.gps{background:var(--acc);color:#3A2A00}
+  .btn.ghost{background:transparent;color:var(--mut);font-weight:600}
+  .btn:disabled{opacity:.5}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .intro{color:var(--mut);line-height:1.5}
+  .intro b{color:var(--txt)}
+  .gpsbox{margin-top:12px;padding:12px;border-radius:12px;background:#F7FAFB;border:1px dashed var(--line);font-size:15px;line-height:1.5}
+  .gpsbox a{color:var(--pri);font-weight:700}
+  .warn{color:var(--warn);font-weight:600}
+  .bad{color:var(--bad);font-weight:600}
+  .good{color:var(--ok);font-weight:600}
+  .navbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:9}
+  .navbar .btn{padding:14px}
+  .steps{display:flex;gap:6px;margin:0 4px 14px}
+  .steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+  .steps i.on{background:var(--pri)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:26px;color:var(--pri-d)}
+  .stat span{font-size:12px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center}
+  th{font-size:12px;color:var(--mut);text-transform:uppercase}
+  td:first-child,th:first-child{text-align:left}
+  .bar{height:7px;background:#EEF3F4;border-radius:9px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  .hidden{display:none!important}
+  #modal{position:fixed;inset:0;background:rgba(10,30,35,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  #modal .box{background:#fff;border-radius:18px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  #modal .box p{line-height:1.5;margin:0 0 18px}
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1F2D33;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:60;max-width:90%;text-align:center}
+  .logo-big{display:block;width:110px;height:110px;margin:10px auto 8px;border-radius:26px;box-shadow:0 6px 20px rgba(14,124,134,.3)}
+  .center{text-align:center}
+  .small{font-size:13px;color:var(--mut)}
+  /* Mapa y puntos */
+  .mapa{width:100%;border-radius:12px;background:#EEF5F6;border:1px solid var(--line);display:block;margin:10px 0;touch-action:manipulation}
+  .mapa .pt{cursor:pointer}
+  .puntos{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+  .pbtn{border:1.5px solid var(--pri);background:#fff;color:var(--pri-d);border-radius:10px;padding:9px 0;font-size:16px;font-weight:700;cursor:pointer}
+  .pbtn.hecho{background:#E2F4E8;border-color:#9FD3B2;color:#2E9D5B;cursor:not-allowed}
+  .pbtn.sel{background:var(--acc);border-color:#C88E1C;color:#3A2A00}
+  .pinfo{padding:10px 12px;border-radius:12px;background:#FFF7E3;border:1px solid #F1D79A;font-size:15px;line-height:1.45;margin-bottom:10px}
+  .pinfo a{color:var(--pri);font-weight:700}
+  .leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}
+  .leyenda i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  tr.link{cursor:pointer}
+  tr.link td:first-child b::after{content:" ›";color:var(--pri)}
+  .plist{list-style:none;margin:0;padding:0}
+  .plist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .plist .num{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--pri);color:var(--pri-d)}
+  .plist .num.ok{background:#2E9D5B;border-color:#2E9D5B;color:#fff}
+  .plist .tx{flex:1;line-height:1.3}
+  .plist a{color:var(--pri);font-weight:700;text-decoration:none;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.svg" alt="Logo Plan 2030">
+  <div class="t"><b>Encuesta Plan 2030</b><small id="hdrUser">Villahermosa</small></div>
+  <span id="netPill" class="pill off">Sin conexión</span>
+</header>
+
+<main>
+  <!-- ============ INICIO DE SESIÓN ============ -->
+  <section id="scrLogin" class="hidden">
+    <img src="logo.svg" class="logo-big" alt="">
+    <h2 class="center">¿Quién encuesta hoy?</h2>
+    <div class="card">
+      <label class="q">Equipo <span class="req">*</span></label>
+      <select id="selEquipo"><option value="">Selecciona tu equipo…</option></select>
+      <div style="height:16px"></div>
+      <label class="q">Encuestador(a) <span class="req">*</span></label>
+      <select id="selEnc" disabled><option value="">Primero elige el equipo…</option></select>
+    </div>
+    <button class="btn" id="btnEntrar">Entrar</button>
+    <p class="small center" style="margin-top:18px">La app funciona sin internet. Las encuestas se guardan en el teléfono y se envían solas cuando vuelva la señal.</p>
+  </section>
+
+  <!-- ============ PANEL DEL ENCUESTADOR ============ -->
+  <section id="scrHome" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="stHoy">0</b><span>Hoy (este cel.)</span></div>
+      <div class="stat"><b id="stTotal">0</b><span>Mis encuestas</span></div>
+      <div class="stat"><b id="stPend">0</b><span>Por enviar</span></div>
+    </div>
+    <button class="btn" id="btnNueva" style="margin-bottom:12px">＋ Nueva encuesta</button>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn sec" id="btnSync">⟳ Enviar / actualizar</button>
+    </div>
+    <div class="card">
+      <h3>Avance de mi equipo por AGEB <span class="small" id="cuotaTs"></span></h3>
+      <table>
+        <thead><tr><th>AGEB</th><th>Hombres</th><th>Mujeres</th><th>Total</th></tr></thead>
+        <tbody id="tbCuotas"></tbody>
+      </table>
+      <p class="small" style="margin-top:10px">Meta por AGEB: 6 hombres y 6 mujeres (12). Incluye lo enviado por todo el equipo en la última actualización más lo pendiente en este teléfono.</p>
+    </div>
+    <button class="btn ghost" id="btnSalir">Cambiar de encuestador</button>
+    <button class="btn ghost" id="btnConfig">⚙︎ Configurar conexión</button>
+  </section>
+
+  <!-- ============ MAPA DE UN AGEB ============ -->
+  <section id="scrMapa" class="hidden">
+    <button class="btn ghost" id="btnVolverMapa" style="justify-content:flex-start;padding-left:4px">‹ Volver al inicio</button>
+    <div class="card">
+      <h3 id="mapaTitulo"></h3>
+      <div class="small" id="mapaColonias"></div>
+      <div id="mapaBox"></div>
+      <div class="leyenda"><span><i style="background:#fff;border:2px solid #0E7C86"></i>Pendiente</span><span><i style="background:#2E9D5B"></i>Hecho</span><span><i style="background:#2B6CB0"></i>Tú</span></div>
+      <button class="btn gps" id="btnYoMapa" style="margin-top:12px">📍 Ver dónde estoy</button>
+    </div>
+    <div class="card"><h3>Puntos asignados</h3><ul class="plist" id="mapaLista"></ul>
+      <p class="small">“Ir” abre la ruta en Google Maps y necesita internet. El mapa de arriba funciona sin internet.</p></div>
+  </section>
+
+  <!-- ============ ENCUESTA ============ -->
+  <section id="scrForm" class="hidden">
+    <div class="steps" id="steps"></div>
+    <div id="formPage"></div>
+  </section>
+</main>
+
+<div class="navbar hidden" id="navbar">
+  <button class="btn sec" id="btnPrev">‹ Anterior</button>
+  <button class="btn" id="btnNext">Siguiente ›</button>
+</div>
+
+<div id="modal" class="hidden"><div class="box"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" id="mBtns"></div></div></div>
+<div id="toast" class="hidden"></div>
+
+<script src="datos.js"></script>
+<script>
+/* =========================================================
+   CONFIGURACIÓN
+   Pega aquí el link /exec de tu Apps Script, o abre la app una vez con
+   ?api=LINK_EXEC  (el menú del Sheets te genera ese link).
+   ========================================================= */
+const API_DEFAULT = '';
+const CUOTA = 6;          // por sexo y por AGEB
+const RADIO_MAX = 250;    // metros máximos entre la vivienda y el punto de referencia
+const MAX_POR_CALLE = 2;  // entrevistas máximas por calle dentro de un AGEB
+
+/* ---------- Catálogo de equipos (documento "Equipos para realizar la encuesta") ---------- */
+const EQUIPOS = {
+  '1': { nombres: ['Michelle Itzel Martínez Martínez','Liliana Almeida Aguitar','Rubén Padrón Garcia','Elizabeth Oropeza Manzur'],
+         agebs: [['2611','10'],['219A','09'],['1365','29'],['1098','27'],['0850','13'],['087A','24'],['0899','25'],['0244','11']] },
+  '2': { nombres: ['Francisco Javier Rosaldo Almeida','Yuliana Cámara Hernández','Yuluem H. Santos López','Agustín Z. Morales González'],
+         agebs: [['1134','04'],['2359','03'],['1153','14'],['2344','19'],['1505','07'],['1929','31'],['1280','15'],['0812','23']] },
+  '3': { nombres: ['Yessenia del C. Isidro Domínguez','Álvaro Fco. Rodríguez Sánchez','Selena Hernández Ortiz','Pedro Ramírez Gómez','Carmen Sánchez Garcia'],
+         agebs: [['0808','01'],['0140','21'],['1488','16'],['0776','12'],['1257','28'],['1539','02'],['1558','17'],['1238','06'],['S/N R/A Emiliano Zapata','—']] },
+  '4': { nombres: ['Erika Ble Garcia','José C. Vázquez Ricárdez','Jeanette Vázquez Sastre','Carlos Mario Castro Morales','Joel Barahona'],
+         agebs: [['0511','22'],['0013','20'],['105A','26'],['1670','08'],['2170','32'],['1191','05'],['1666','30'],['2221','18']] }
+};
+/* Límites de AGEB y puntos de encuesta: vienen de datos.js (generado del KML del atlas) */
+
+/* ---------- Cuestionario ---------- */
+const NL = ' (NO LEER)';
+const PAGINAS = [
+  { titulo: 'Datos generales', intro: true, preguntas: [
+    { id:'ageb', label:'Número de AGEB', tipo:'ageb' },
+    { id:'ubicacion', label:'Punto de referencia, ubicación y calle', tipo:'gps' },
+    { id:'sexo', label:'SEXO (ENCUESTADOR: RECUERDA MANTENER UNA PROPORCIÓN DE 50% HOMBRES Y 50% MUJERES)', tipo:'sexo', opciones:['Masculino','Femenino'] },
+    { id:'edad', label:'¿Me podría decir qué edad tiene usted?', opciones:['18-19','20-29','30-39','40-49','50-59','60 ó más'] },
+    { id:'ocupacion', label:'¿A qué se dedica usted?', opciones:['Ama de casa/Hogar','Estudiante','Profesionista independiente','Empleado/a de gobierno','Empleado/a de sector privado','Empresario/a','Comerciante','Jubilado/a o pensionado/a','Desempleado/a'] },
+    { id:'medio', label:'Generalmente, ¿cómo se entera usted de las noticias sobre Villahermosa?', opciones:['T.V.','Internet y redes sociales','Familiares y amigos','Periódicos','Radio','Otro'+NL,'No contesta'+NL], otro:'Otro'+NL }
+  ]},
+  { titulo: 'MOVILIDAD', preguntas: [
+    { id:'vialidad', label:'¿Qué vialidad usa con más frecuencia para sus actividades diarias?', opciones:['Periférico Carlos Pellicer','Av. 27 de Febrero','Paseo Usumacinta','Paseo Tabasco','Ruiz Cortines','Carr. a Bosques de Saloya','Otra','Ninguna'+NL,'No sabe/No contesta'+NL], otro:'Otra' },
+    { id:'problema', label:'¿Cuál es el PRINCIPAL problema de su colonia? (SÓLO UNO)', opciones:['Señalamientos/semaforización','Drenaje/alcantarillado','Transporte público','Alumbrado','Accidentes automovilísticos','Inundaciones','Seguridad','Embotellamientos/tráfico','Bacheo','Agua potable','Electrificación','Recolección de basura','Otro','Ninguna'+NL,'No sabe/No contesta'+NL], otro:'Otro' },
+    { id:'choca', label:'¿Cómo califica la movilidad en el cruce de Paseo Tabasco y Periférico (La Choca)?', opciones:['Buena','Regular','Mala','No sabe/No contesta'+NL] },
+    { id:'tiempo', label:'En hora pico, ¿cuánto tiempo tarda en pasar ese cruce?', opciones:['Menos de 5 minutos','De 5 a 10 minutos','De 10 a 20 minutos','Más de 20 minutos','No pasa por ahí','No sabe/No contesta'+NL] }
+  ]},
+  { titulo: 'LA OBRA DEL PUENTE', preguntas: [
+    { id:'conoce', label:'¿Conoce o ha oído mencionar la obra del puente sobre el río Carrizal, del Parque La Choca hacia la otra orilla?', opciones:['Sí','Ha escuchado algo','No'] },
+    { id:'info', label:'¿Qué le ha parecido la información que han dado las autoridades sobre la obra del puente?', opciones:['Suficiente','Poca','Nula','No sabe/No contesta'+NL] },
+    { id:'negativo', label:'¿Qué aspecto negativo le preocupa más durante la construcción de la obra? (SÓLO UNO)', opciones:['Daño a propiedades aledañas','Tráfico','Riesgo de inundación','Impacto ecológico','Pérdida económica de negocios aledaños','Cierre temporal de vialidades','Ruido y polvo','Otro','Ninguno','No sabe/No contesta'+NL], otro:'Otro' },
+    { id:'positivo', label:'¿Qué aspecto positivo de la obra le parece más importante?', opciones:['Más comercio y turismo','Nuevos espacios públicos y pasarela peatonal','Menos tiempo de traslado','Mejor transporte público','Menos embotellamientos/menos tráfico','La conexión de Villahermosa con Nacajuca','Otro','Ninguno','No sabe/No contesta'+NL], otro:'Otro' }
+  ]},
+  { titulo: 'REFORESTACIÓN', preguntas: [
+    { id:'sabia', label:'¿Sabía que el Gobierno de Tabasco tiene una campaña de reforestación para sembrar millones de árboles en el Estado?', opciones:['Sí','No'] },
+    { id:'reponer', label:'Si por la obra del puente se tuviera que retirar algún árbol, ¿qué tan de acuerdo está con que se siembren más árboles en la zona para reponerlos?', opciones:['Muy de acuerdo','De acuerdo','Le es indiferente','En desacuerdo','No contesta'+NL] },
+    { id:'participar', label:'¿Está usted dispuesto/a a participar en una jornada de reforestación en su colonia o algún lugar de la ciudad?', opciones:['Sí','Tal vez','No','No sabe/No contesta'+NL] }
+  ]},
+  { titulo: 'POSICIÓN Y PARTICIPACIÓN', preguntas: [
+    { id:'posicion', label:'¿Cuál es su posición respecto a la obra del puente?', opciones:['A favor','Más o menos a favor','En contra','No sabe/No contesta'+NL] },
+    { id:'masinfo', label:'¿Le gustaría recibir más información de la obra?', opciones:['Sí','No','No sabe/No contesta'+NL] },
+    { id:'enlace', label:'¿Estaría usted dispuesto/a a apoyar como enlace en su colonia?', opciones:['Sí','No','No sabe/No contesta'+NL] }
+  ]}
+];
+
+/* ---------- Almacenamiento local ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+const $ = id => document.getElementById(id);
+let sesion = LS.get('sesion', null);      // {equipo, encuestador}
+let resp = {};                            // respuestas de la encuesta en curso
+let pag = 0;
+let syncing = false;
+
+function api(){ return LS.get('api', '') || API_DEFAULT; }
+(function leerApiDeUrl(){
+  const p = new URLSearchParams(location.search).get('api');
+  if (p && /^https:\/\/script\.google(usercontent)?\.com\//.test(p)) {
+    LS.set('api', p);
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+
+function registros(){ return LS.get('registros', []); }
+function guardarRegistros(r){ LS.set('registros', r); }
+function pendientes(){ return registros().filter(r => !r._enviado); }
+
+/* ---------- Cuotas: lo del servidor + lo pendiente en este teléfono ---------- */
+function conteos(){
+  const srv = LS.get('cuotas', { datos:{}, ts:null }).datos || {};
+  const c = {};
+  Object.keys(srv).forEach(a => c[a] = { H: srv[a].H || 0, M: srv[a].M || 0 });
+  pendientes().forEach(r => {
+    c[r.ageb] = c[r.ageb] || { H:0, M:0 };
+    c[r.ageb][r.sexo === 'Masculino' ? 'H' : 'M']++;
+  });
+  return c;
+}
+// Puntos ya encuestados de un AGEB (servidor + pendientes en este teléfono)
+function puntosHechos(ageb){
+  const srv = (LS.get('cuotas', {}).puntos || {})[ageb] || [];
+  const s = new Set(srv.map(String));
+  pendientes().forEach(r => { if (r.ageb === ageb && r.punto) s.add(String(r.punto)); });
+  return s;
+}
+function enPoligono(lat, lng, poly){
+  let dentro = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+    const [yi, xi] = poly[i], [yj, xj] = poly[j];
+    if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) dentro = !dentro;
+  }
+  return dentro;
+}
+// Calles: se normalizan para que "Calle Ogarrio", "OGARRIO" y "ogarrío" cuenten como la misma
+function normCalle(c){
+  return String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+    .replace(/[^A-Z0-9Ñ ]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(CALLE|C|AVENIDA|AV|AVE|BLVD|BOULEVARD) /, '').trim();
+}
+function callesUsadas(ageb){
+  const c = Object.assign({}, (LS.get('cuotas', {}).calles || {})[ageb] || {});
+  pendientes().forEach(r => { if (r.ageb === ageb && r.calleNorm) c[r.calleNorm] = (c[r.calleNorm] || 0) + 1; });
+  return c;
+}
+function sugerenciasCalles(ageb){
+  const A = AGEBS[ageb]; if (!A) return [];
+  const set = new Set();
+  A.puntos.forEach(p => { const m = p.ref.match(/^(?:Calle|Cerca de) (.+)$/); if (m) set.add(m[1]); });
+  return [...set].sort();
+}
+function cupo(ageb, sexo){
+  const c = conteos()[ageb] || { H:0, M:0 };
+  const usado = sexo === 'Masculino' ? c.H : c.M;
+  return { usado, libre: Math.max(0, CUOTA - usado) };
+}
+
+/* ---------- Utilidades UI ---------- */
+function toast(msg, ms=2600){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hidden'), ms); }
+function modal(titulo, texto, botones){
+  $('mTitle').textContent = titulo; $('mText').innerHTML = texto;
+  const b = $('mBtns'); b.innerHTML = '';
+  (botones || [{t:'Entendido'}]).forEach(x => {
+    const el = document.createElement('button'); el.className = 'btn ' + (x.cls||''); el.textContent = x.t;
+    el.onclick = () => { $('modal').classList.add('hidden'); x.fn && x.fn(); };
+    b.appendChild(el);
+  });
+  $('modal').classList.remove('hidden');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return 'E' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function hoyStr(d){ const x = d ? new Date(d) : new Date(); return x.toLocaleDateString('es-MX'); }
+function distKm(a, b){
+  const R=6371, r=Math.PI/180, dLa=(b[0]-a[0])*r, dLo=(b[1]-a[1])*r;
+  const h=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function mostrar(id){
+  ['scrLogin','scrHome','scrForm','scrMapa'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  $('navbar').classList.toggle('hidden', id !== 'scrForm');
+  window.scrollTo(0,0);
+}
+function red(){
+  const on = navigator.onLine;
+  $('netPill').className = 'pill ' + (on ? 'on' : 'off');
+  $('netPill').textContent = on ? 'En línea' : 'Sin conexión';
+}
+
+/* ---------- Login ---------- */
+function initLogin(){
+  const se = $('selEquipo');
+  se.innerHTML = '<option value="">Selecciona tu equipo…</option>' + Object.keys(EQUIPOS).map(k => `<option value="${k}">Equipo ${k}</option>`).join('');
+  se.onchange = () => {
+    const e = EQUIPOS[se.value]; const sn = $('selEnc');
+    if (!e){ sn.disabled = true; sn.innerHTML = '<option value="">Primero elige el equipo…</option>'; return; }
+    sn.disabled = false;
+    sn.innerHTML = '<option value="">Selecciona tu nombre…</option>' + e.nombres.map(n => `<option>${esc(n)}</option>`).join('');
+  };
+  $('btnEntrar').onclick = () => {
+    const eq = se.value, en = $('selEnc').value;
+    if (!eq || !en) return toast('Elige equipo y nombre');
+    sesion = { equipo: eq, encuestador: en }; LS.set('sesion', sesion);
+    irHome();
+  };
+}
+
+/* ---------- Panel ---------- */
+function irHome(){
+  $('hdrUser').textContent = `Equipo ${sesion.equipo} · ${sesion.encuestador}`;
+  const mios = registros().filter(r => r.encuestador === sesion.encuestador);
+  $('stTotal').textContent = mios.length;
+  $('stHoy').textContent = mios.filter(r => hoyStr(r.fechaEncuesta) === hoyStr()).length;
+  $('stPend').textContent = pendientes().length;
+  const c = conteos();
+  $('tbCuotas').innerHTML = EQUIPOS[sesion.equipo].agebs.map(([a, u]) => {
+    const x = c[a] || { H:0, M:0 }, t = x.H + x.M;
+    const cls = v => v >= CUOTA ? 'good' : '';
+    const tieneMapa = !!AGEBS[a];
+    return `<tr class="${tieneMapa?'link':''}" ${tieneMapa?`data-mapa="${esc(a)}"`:''}><td><b>${esc(a)}</b><div class="small">Unidad ${u}${tieneMapa?' · ver mapa':''}</div><div class="bar"><i style="width:${Math.min(100, t/(CUOTA*2)*100)}%"></i></div></td>
+      <td class="${cls(x.H)}">${x.H}/${CUOTA}</td><td class="${cls(x.M)}">${x.M}/${CUOTA}</td><td><b>${t}</b>/12</td></tr>`;
+  }).join('');
+  const ts = LS.get('cuotas', {}).ts;
+  $('cuotaTs').textContent = ts ? '· act. ' + new Date(ts).toLocaleString('es-MX', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '· sin actualizar';
+  mostrar('scrHome');
+}
+
+/* ---------- Encuesta ---------- */
+function nuevaEncuesta(){
+  resp = { id: uid(), inicio: new Date().toISOString() };
+  pag = 0; renderPagina(); mostrar('scrForm');
+}
+
+function opcionHTML(q, o, extra=''){
+  const sel = resp[q.id] === o;
+  const nl = o.includes('(NO LEER)');
+  return `<label class="opt ${sel?'sel':''} ${nl?'nl':''} ${extra}" data-q="${q.id}">
+    <input type="radio" name="${q.id}" value="${esc(o)}" ${sel?'checked':''}><span>${esc(o)}</span></label>`;
+}
+
+function renderPregunta(q){
+  let h = `<div class="card" id="card_${q.id}"><label class="q"><span class="req">*</span> ${esc(q.label)}</label>`;
+  if (q.tipo === 'ageb'){
+    h += `<select id="inAgeb"><option value="">Selecciona el AGEB…</option>` +
+      EQUIPOS[sesion.equipo].agebs.map(([a,u]) => `<option value="${esc(a)}" ${resp.ageb===a?'selected':''}>${esc(a)}${u!=='—'?' · Unidad '+u:''}</option>`).join('') + `</select>`;
+  } else if (q.tipo === 'gps'){
+    h += `<div id="ubiBox"></div><button class="btn gps" id="btnGps" type="button">📍 Tomar ubicación actual</button><div class="gpsbox" id="gpsInfo"></div>
+      <label class="q" style="margin-top:16px"><span class="req">*</span> Calle donde está la vivienda</label>
+      <input type="text" id="inCalle" list="dlCalles" autocomplete="off" placeholder="Escribe o elige la calle" value="${esc(resp.calle||'')}">
+      <datalist id="dlCalles"></datalist><div class="small" id="calleInfo" style="margin-top:6px"></div>`;
+  } else if (q.tipo === 'sexo'){
+    h += `<div id="sexoOpts">${sexoHTML(q)}</div>`;
+  } else {
+    h += q.opciones.map(o => opcionHTML(q, o)).join('');
+    if (q.otro) h += `<input type="text" class="otro ${resp[q.id]===q.otro?'':'hidden'}" id="otro_${q.id}" placeholder="Especifique (opcional)" value="${esc(resp[q.id+'_otro']||'')}">`;
+  }
+  return h + `</div>`;
+}
+
+function sexoHTML(q){
+  if (!resp.ageb) return '<p class="small">Primero selecciona el AGEB para ver el cupo.</p>';
+  return q.opciones.map(o => {
+    const c = cupo(resp.ageb, o);
+    const full = c.libre <= 0 && resp.sexo !== o;
+    return opcionHTML(q, o, full ? 'dis' : '').replace('</span></label>',
+      `</span><span class="cnt ${c.usado>=CUOTA?'full':''}">${c.usado}/${CUOTA}</span></label>`)
+      .replace('type="radio"', full ? 'type="radio" disabled' : 'type="radio"');
+  }).join('') + (cupo(resp.ageb,'Masculino').libre + cupo(resp.ageb,'Femenino').libre === 0
+     ? '<p class="bad">Este AGEB ya completó sus 12 entrevistas (6 y 6).</p>' : '');
+}
+
+/* ---------- Mapa sin internet (SVG dibujado con el polígono del AGEB y sus puntos) ---------- */
+function mapaSVG(ageb, o){
+  const A = AGEBS[ageb]; if (!A) return '';
+  o = o || {};
+  const hechos = o.hechos || new Set();
+  const pts = A.poly.concat(A.puntos.map(p => [p.lat, p.lng]));
+  const yo = o.yo && distKm([o.yo.lat, o.yo.lng], A.centro) < 3 ? o.yo : null;
+  if (yo) pts.push([yo.lat, yo.lng]);
+  let minLa=90, maxLa=-90, minLo=180, maxLo=-180;
+  pts.forEach(([la, lo]) => { minLa=Math.min(minLa,la); maxLa=Math.max(maxLa,la); minLo=Math.min(minLo,lo); maxLo=Math.max(maxLo,lo); });
+  const kx = Math.cos(A.centro[0] * Math.PI / 180);
+  const W = 340, pad = 18;
+  const spanX = Math.max((maxLo - minLo) * kx, 1e-5), spanY = Math.max(maxLa - minLa, 1e-5);
+  let s = (W - 2*pad) / spanX;
+  let H = Math.round(spanY * s + 2*pad);
+  if (H > 420){ H = 420; s = (H - 2*pad) / spanY; }
+  if (H < 200) H = 200;
+  const offX = (W - spanX * s) / 2, offY = (H - spanY * s) / 2;
+  const X = lo => (offX + (lo - minLo) * kx * s).toFixed(1);
+  const Y = la => (offY + (maxLa - la) * s).toFixed(1);
+  const mPorUnidad = 111320 / s;                 // metros por unidad SVG
+  let svg = `<svg class="mapa" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<polygon points="${A.poly.map(([la,lo]) => X(lo)+','+Y(la)).join(' ')}" fill="rgba(14,124,134,.13)" stroke="#0E7C86" stroke-width="2" stroke-linejoin="round"/>`;
+  // escala
+  const opciones = [50,100,200,250,500,1000];
+  const metros = opciones.find(m => m / mPorUnidad > 50) || 1000;
+  const lw = metros / mPorUnidad;
+  svg += `<g font-size="10" fill="#4A5A60"><line x1="10" y1="${H-12}" x2="${(10+lw).toFixed(1)}" y2="${H-12}" stroke="#4A5A60" stroke-width="2"/><text x="10" y="${H-16}">${metros >= 1000 ? metros/1000+' km' : metros+' m'}</text>`;
+  svg += `<text x="${W-16}" y="18" font-weight="700" text-anchor="middle">N</text><path d="M${W-16} 22 l-5 10 h10z" fill="#4A5A60"/></g>`;
+  // puntos
+  A.puntos.forEach(p => {
+    const hecho = hechos.has(p.n) && o.sel !== p.n, sel = o.sel === p.n;
+    const r = sel ? 13 : 10;
+    const fill = sel ? '#F2B544' : hecho ? '#2E9D5B' : '#FFFFFF';
+    const col = sel ? '#3A2A00' : hecho ? '#FFFFFF' : '#0A4F5C';
+    svg += `<g class="pt" data-p="${p.n}"><circle cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${r}" fill="${fill}" stroke="${sel?'#C88E1C':hecho?'#2E9D5B':'#0E7C86'}" stroke-width="2"/>` +
+           `<text x="${X(p.lng)}" y="${(+Y(p.lat)+4).toFixed(1)}" text-anchor="middle" font-size="${sel?12:11}" font-weight="700" fill="${col}">${+p.n}</text></g>`;
+  });
+  // mi ubicación
+  if (yo){
+    const rr = Math.min(60, Math.max(6, yo.acc / mPorUnidad));
+    svg += `<circle cx="${X(yo.lng)}" cy="${Y(yo.lat)}" r="${rr.toFixed(1)}" fill="rgba(43,108,176,.15)" stroke="rgba(43,108,176,.4)"/>` +
+           `<circle cx="${X(yo.lng)}" cy="${Y(yo.lat)}" r="7" fill="#2B6CB0" stroke="#fff" stroke-width="2.5"/>`;
+  } else if (o.yo){
+    svg += `<text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="11" fill="#C8423B" font-weight="700">Estás a más de 3 km de este AGEB</text>`;
+  }
+  return svg + '</svg>';
+}
+function rutaGM(p){ return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`; }
+function distM(a, b){ return Math.round(distKm(a, b) * 1000); }
+
+/* Bloque "Punto asignado y ubicación" del formulario */
+function ubicacionHTML(){
+  if (!resp.ageb) return '<p class="small">Primero selecciona el AGEB para ver sus puntos.</p>';
+  const A = AGEBS[resp.ageb];
+  if (!A) return '<p class="small">Este lugar no tiene polígono ni puntos en el atlas. Solo toma la ubicación.</p>';
+  const hechos = puntosHechos(resp.ageb);
+  let h = `<div class="small">Elige el punto de referencia (verde = ya usado). La entrevista va en una vivienda cerca del punto: máximo ${RADIO_MAX} m y máximo ${MAX_POR_CALLE} por calle.</div><div class="puntos">`;
+  A.puntos.forEach(p => {
+    const hecho = hechos.has(p.n) && resp.punto !== p.n;
+    h += `<button type="button" class="pbtn ${resp.punto===p.n?'sel':''} ${hecho?'hecho':''}" data-p="${p.n}" ${hecho?'disabled':''}>${+p.n}</button>`;
+  });
+  h += '</div>';
+  const P = A.puntos.find(p => p.n === resp.punto);
+  if (P){
+    const d = resp.gps ? ` · a <b>${distM([resp.gps.lat,resp.gps.lng],[P.lat,P.lng])} m</b> de ti` : '';
+    h += `<div class="pinfo"><b>Punto ${P.n}</b> · ${esc(P.ref)}${d}<br><a href="${rutaGM(P)}" target="_blank" rel="noopener">Cómo llegar (Google Maps, requiere internet)</a></div>`;
+  }
+  h += mapaSVG(resp.ageb, { sel: resp.punto, yo: resp.gps, hechos });
+  return h;
+}
+
+function gpsTexto(){
+  const g = resp.gps;
+  delete resp.dentroAgeb; delete resp.distPunto;
+  if (!g) return '<span class="small">Aún no se ha tomado la ubicación. Funciona sin internet si el GPS del teléfono está encendido.</span>';
+  const link = `https://www.google.com/maps?q=${g.lat},${g.lng}`;
+  let t = `<b>${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}</b><br>Precisión: ±${Math.round(g.acc)} m ` +
+          (g.acc > 100 ? '<span class="warn">(baja, intenta de nuevo al aire libre)</span>' : '<span class="good">✓</span>') +
+          `<br><a href="${link}" target="_blank" rel="noopener">Ver en Google Maps</a>`;
+  const A = AGEBS[resp.ageb];
+  if (A){
+    const dentro = enPoligono(g.lat, g.lng, A.poly);
+    resp.dentroAgeb = dentro ? 'Sí' : 'No';
+    t += '<br>' + (dentro ? '<span class="good">✓ Estás dentro del AGEB ' + esc(resp.ageb) + '</span>'
+                          : '<span class="bad">⚠ Estás FUERA del AGEB ' + esc(resp.ageb) + '</span>');
+    const P = A.puntos.find(p => p.n === resp.punto);
+    if (P){
+      resp.distPunto = distM([g.lat, g.lng], [P.lat, P.lng]);
+      t += `<br>Distancia al punto ${P.n}: <b>${resp.distPunto} m</b> ` + (resp.distPunto > RADIO_MAX ? `<span class="bad">✕ demasiado lejos: acércate a menos de ${RADIO_MAX} m</span>` : '<span class="good">✓ cerca del punto</span>');
+    } else {
+      const hechos = puntosHechos(resp.ageb);
+      const libres = A.puntos.filter(p => !hechos.has(p.n)).map(p => ({ p, d: distM([g.lat,g.lng],[p.lat,p.lng]) })).sort((a,b) => a.d - b.d);
+      if (libres.length) t += `<br>Punto pendiente más cercano: <button type="button" class="pbtn" style="padding:4px 12px" data-p="${libres[0].p.n}">${+libres[0].p.n}</button> a ${libres[0].d} m`;
+    }
+  }
+  return t;
+}
+
+function infoCalle(){
+  const el = $('calleInfo'); if (!el) return;
+  const n = resp.calleNorm ? (callesUsadas(resp.ageb)[resp.calleNorm] || 0) : 0;
+  el.innerHTML = !resp.calleNorm ? `Máximo ${MAX_POR_CALLE} entrevistas por calle en este AGEB.`
+    : n >= MAX_POR_CALLE ? `<span class="bad">✕ Esta calle ya tiene ${n}/${MAX_POR_CALLE} entrevistas. Busca una vivienda en otra calle.</span>`
+    : `<span class="good">✓ Esta calle lleva ${n}/${MAX_POR_CALLE}</span>`;
+}
+function refrescarUbicacion(){
+  const box = $('ubiBox'); if (!box) return;
+  const dl = $('dlCalles'); if (dl) dl.innerHTML = sugerenciasCalles(resp.ageb).map(c => `<option value="${esc(c)}">`).join('');
+  infoCalle();
+  box.innerHTML = ubicacionHTML();
+  $('gpsInfo').innerHTML = gpsTexto();
+  $('card_ubicacion').querySelectorAll('[data-p]').forEach(el => el.addEventListener('click', () => {
+    if (el.disabled) return;
+    const n = el.getAttribute('data-p');
+    if (puntosHechos(resp.ageb).has(n) && resp.punto !== n) return toast('Ese punto ya fue encuestado');
+    resp.punto = n;
+    resp.puntoRef = (AGEBS[resp.ageb].puntos.find(p => p.n === n) || {}).ref || '';
+    refrescarUbicacion();
+  }));
+}
+
+function tomarGPS(){
+  if (!('geolocation' in navigator)) return modal('Sin GPS', 'Este teléfono o navegador no permite tomar la ubicación.');
+  const btn = $('btnGps'); btn.disabled = true; btn.textContent = 'Buscando señal GPS…';
+  let mejor = null, fin = false;
+  const terminar = () => {
+    if (fin) return; fin = true;
+    navigator.geolocation.clearWatch(w); clearTimeout(tm);
+    btn.disabled = false; btn.textContent = '📍 Volver a tomar ubicación';
+    if (mejor){ resp.gps = mejor; refrescarUbicacion(); toast('Ubicación guardada'); }
+  };
+  const w = navigator.geolocation.watchPosition(p => {
+    const g = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, ts:new Date(p.timestamp).toISOString() };
+    if (!mejor || g.acc < mejor.acc) { mejor = g; resp.gps = g; refrescarUbicacion(); }
+    if (g.acc <= 20) terminar();
+  }, err => {
+    fin = true; navigator.geolocation.clearWatch(w); clearTimeout(tm);
+    btn.disabled = false; btn.textContent = '📍 Tomar ubicación actual';
+    modal('No se pudo tomar la ubicación', errorGPS(err));
+  }, { enableHighAccuracy:true, timeout:30000, maximumAge:0 });
+  const tm = setTimeout(terminar, 25000); // máximo 25 s, se queda con la mejor lectura
+}
+function errorGPS(err){
+  return { 1:'Diste "No permitir". Activa el permiso de ubicación para esta página en los ajustes del navegador.',
+           2:'No hay señal GPS. Enciende la ubicación del teléfono y sal al aire libre.',
+           3:'Tardó demasiado. Intenta de nuevo.' }[err.code] || err.message;
+}
+
+/* ---------- Pantalla de mapa por AGEB (desde el inicio) ---------- */
+let mapaAgeb = null, yoMapa = null;
+function abrirMapa(a){
+  mapaAgeb = a; renderMapa(); mostrar('scrMapa');
+}
+function renderMapa(){
+  const A = AGEBS[mapaAgeb], hechos = puntosHechos(mapaAgeb);
+  $('mapaTitulo').textContent = `AGEB ${mapaAgeb} · Unidad ${A.unidad} · ${hechos.size}/${A.puntos.length} puntos hechos`;
+  $('mapaColonias').innerHTML = A.colonias.length ? '<b>Colonias de referencia:</b> ' + A.colonias.map(esc).join('<br>') : '';
+  $('mapaBox').innerHTML = mapaSVG(mapaAgeb, { hechos, yo: yoMapa });
+  $('mapaLista').innerHTML = A.puntos.map(p => {
+    const ok = hechos.has(p.n);
+    const d = yoMapa ? ` · ${distM([yoMapa.lat,yoMapa.lng],[p.lat,p.lng])} m` : '';
+    return `<li><span class="num ${ok?'ok':''}">${ok?'✓':+p.n}</span><span class="tx"><b>Punto ${p.n}</b>${d}<br><span class="small">${esc(p.ref)}</span></span>` +
+           `<a href="${rutaGM(p)}" target="_blank" rel="noopener">Ir ›</a></li>`;
+  }).join('');
+}
+
+function renderPagina(){
+  const P = PAGINAS[pag];
+  $('steps').innerHTML = PAGINAS.map((_, i) => `<i class="${i<=pag?'on':''}"></i>`).join('');
+  let h = '';
+  if (P.intro) h += `<div class="card intro"><b>Buenos días/tardes.</b> Mi nombre es <b>${esc(sesion.encuestador.split(' ')[0])}</b> y vengo de parte de la empresa HELIGA CONSULTORES con la finalidad de conocer la opinión de los vecinos sobre movilidad, obras de infraestructura y reforestación en Villahermosa. ¿Sería tan amable de contestar unas preguntas? La información que proporcione es totalmente anónima y tendrá únicamente fines estadísticos. Su opinión es muy importante.</div>`;
+  h += `<h2>${esc(P.titulo)}</h2>` + P.preguntas.map(renderPregunta).join('');
+  $('formPage').innerHTML = h;
+  $('btnPrev').textContent = pag === 0 ? '✕ Cancelar' : '‹ Anterior';
+  $('btnNext').textContent = pag === PAGINAS.length - 1 ? '✓ Terminar' : 'Siguiente ›';
+  enlazarPagina();
+  window.scrollTo(0,0);
+}
+
+function enlazarPagina(){
+  const fp = $('formPage');
+  fp.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+    const qid = r.name; resp[qid] = r.value;
+    fp.querySelectorAll(`.opt[data-q="${qid}"]`).forEach(o => o.classList.toggle('sel', o.querySelector('input').checked));
+    const q = PAGINAS[pag].preguntas.find(x => x.id === qid);
+    if (q && q.otro){ const ot = $('otro_'+qid); ot.classList.toggle('hidden', r.value !== q.otro); if (r.value !== q.otro){ ot.value=''; delete resp[qid+'_otro']; } }
+  }));
+  fp.querySelectorAll('input.otro').forEach(i => i.addEventListener('input', () => resp[i.id.replace('otro_','')+'_otro'] = i.value.trim()));
+  const ag = $('inAgeb');
+  if (ag) ag.onchange = () => {
+    if (resp.ageb !== ag.value){ delete resp.punto; delete resp.puntoRef; }
+    resp.ageb = ag.value;
+    if (resp.sexo && cupo(resp.ageb, resp.sexo).libre <= 0) delete resp.sexo;
+    $('sexoOpts').innerHTML = sexoHTML(PAGINAS[0].preguntas[2]);
+    refrescarUbicacion();
+    enlazarPagina();
+  };
+  const ic = $('inCalle'); if (ic && !ic._b){ ic._b = 1; ic.addEventListener('input', () => { resp.calle = ic.value.trim(); resp.calleNorm = normCalle(resp.calle); infoCalle(); }); }
+  const g = $('btnGps'); if (g && !g._b){ g._b = 1; g.onclick = tomarGPS; if (resp.gps) g.textContent = '📍 Volver a tomar ubicación'; refrescarUbicacion(); }
+}
+
+function validarPagina(){
+  for (const q of PAGINAS[pag].preguntas){
+    const ok = q.tipo === 'gps' ? !!resp.gps : !!resp[q.id];
+    if (!ok){
+      const c = $('card_'+q.id); c.scrollIntoView({behavior:'smooth', block:'center'});
+      c.style.borderColor = 'var(--bad)'; setTimeout(() => c.style.borderColor = '', 1800);
+      toast(q.tipo === 'gps' ? 'Toma la ubicación antes de continuar' : 'Falta responder esta pregunta');
+      return false;
+    }
+  }
+  if (pag === 0){
+    const A = AGEBS[resp.ageb];
+    if (A && !resp.punto){
+      $('card_ubicacion').scrollIntoView({behavior:'smooth', block:'center'});
+      toast('Elige el punto asignado donde haces la entrevista'); return false;
+    }
+    if (A && resp.punto && puntosHechos(resp.ageb).has(resp.punto) && !resp._puntoPropio){
+      modal('Punto ya encuestado', `El punto ${esc(resp.punto)} del AGEB ${esc(resp.ageb)} ya tiene encuesta. Elige otro punto.`); return false;
+    }
+    if (A && resp.dentroAgeb === 'No' && !resp._fueraOk){
+      modal('Estás fuera del AGEB', `Según el GPS no estás dentro del AGEB <b>${esc(resp.ageb)}</b>. Vuelve a tomar la ubicación o acércate al punto asignado.`, [
+        { t:'Continuar de todos modos', cls:'sec', fn: () => { resp._fueraOk = true; $('btnNext').click(); } },
+        { t:'Corregir' }]);
+      return false;
+    }
+    if (A && resp.punto && resp.distPunto > RADIO_MAX){
+      modal('Lejos del punto', `Estás a <b>${resp.distPunto} m</b> del punto ${esc(resp.punto)}. La vivienda debe estar a menos de ${RADIO_MAX} m. Acércate y vuelve a tomar la ubicación.`); return false;
+    }
+    if (!resp.calleNorm){
+      $('inCalle').scrollIntoView({behavior:'smooth', block:'center'}); toast('Escribe la calle de la vivienda'); return false;
+    }
+    if ((callesUsadas(resp.ageb)[resp.calleNorm] || 0) >= MAX_POR_CALLE){
+      modal('Calle llena', `La calle <b>${esc(resp.calle)}</b> ya tiene ${MAX_POR_CALLE} entrevistas en el AGEB ${esc(resp.ageb)}. Busca una vivienda en otra calle cercana al punto.`); return false;
+    }
+    const c = cupo(resp.ageb, resp.sexo);
+    if (c.libre <= 0){
+      modal('Cupo lleno', `El AGEB <b>${esc(resp.ageb)}</b> ya tiene ${CUOTA} entrevistas de ${resp.sexo === 'Masculino' ? 'hombres' : 'mujeres'}. Busca a una persona del otro sexo o cambia de AGEB.`);
+      return false;
+    }
+  }
+  return true;
+}
+
+function terminar(){
+  const limpio = Object.assign({}, resp); delete limpio._fueraOk; delete limpio._puntoPropio;
+  const r = Object.assign(limpio, {
+    equipo: sesion.equipo, encuestador: sesion.encuestador,
+    unidad: (EQUIPOS[sesion.equipo].agebs.find(a => a[0] === resp.ageb) || [])[1] || '',
+    fechaEncuesta: new Date().toISOString(),
+    dispositivo: navigator.userAgent.slice(0, 120)
+  });
+  const all = registros(); all.push(r); guardarRegistros(all);
+  modal('Encuesta guardada ✓', navigator.onLine ? 'Se está enviando al servidor.' : 'Se guardó en el teléfono. Se enviará cuando haya internet.',
+    [{ t:'Nueva encuesta', fn: nuevaEncuesta }, { t:'Ir al inicio', cls:'sec', fn: irHome }]);
+  sincronizar(true);
+}
+
+/* ---------- Sincronización con Apps Script ---------- */
+async function sincronizar(silencioso){
+  if (syncing) return;
+  const url = api();
+  if (!url){ if (!silencioso) pedirApi(); return; }
+  if (!navigator.onLine){ if (!silencioso) toast('Sin internet: las encuestas siguen guardadas en el teléfono'); return; }
+  syncing = true;
+  try {
+    const pend = pendientes();
+    let enviados = 0;
+    for (let i = 0; i < pend.length; i += 20){        // lotes de 20
+      const lote = pend.slice(i, i + 20);
+      const res = await fetch(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+                                     body: JSON.stringify({ accion:'guardar', registros: lote }) });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'Error del servidor');
+      const okIds = new Set(j.resultados.filter(x => x.guardado).map(x => x.id));
+      const all = registros().map(r => okIds.has(r.id) ? Object.assign(r, { _enviado:true, _estado:(j.resultados.find(x=>x.id===r.id)||{}).estado }) : r);
+      guardarRegistros(all); enviados += okIds.size;
+      if (j.cuotas) LS.set('cuotas', { datos: j.cuotas, puntos: j.puntos || {}, calles: j.calles || {}, ts: Date.now() });
+    }
+    if (!pend.length){
+      const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'accion=cuotas');
+      const j = await res.json();
+      if (j.ok) LS.set('cuotas', { datos: j.cuotas, puntos: j.puntos || {}, calles: j.calles || {}, ts: Date.now() });
+    }
+    // Limpia enviadas de hace más de 15 días para no llenar el teléfono
+    const lim = Date.now() - 15*864e5;
+    guardarRegistros(registros().filter(r => !r._enviado || new Date(r.fechaEncuesta).getTime() > lim));
+    if (!silencioso) toast(enviados ? `✓ ${enviados} encuesta(s) enviadas` : '✓ Avance actualizado');
+  } catch(e){
+    if (!silencioso) modal('No se pudo enviar', 'Las encuestas siguen guardadas en el teléfono. Detalle: ' + esc(e.message));
+  } finally {
+    syncing = false;
+    if (!$('scrHome').classList.contains('hidden')) irHome();
+  }
+}
+
+function pedirApi(){
+  modal('Configurar conexión', `Pega el link <b>/exec</b> que te dio el Sheets (menú Encuesta Plan 2030):<br><br>
+    <input type="text" id="inApi" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(api())}">`,
+    [{ t:'Guardar', fn: () => {
+        const v = ($('inApi').value || '').trim();
+        if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(v)) return toast('El link debe terminar en /exec');
+        LS.set('api', v); toast('Conexión guardada'); sincronizar();
+      }}, { t:'Cancelar', cls:'sec' }]);
+}
+
+/* ---------- Arranque ---------- */
+$('btnNueva').onclick = nuevaEncuesta;
+$('tbCuotas').addEventListener('click', e => { const tr = e.target.closest('tr[data-mapa]'); if (tr) abrirMapa(tr.getAttribute('data-mapa')); });
+$('btnVolverMapa').onclick = irHome;
+$('mapaBox').addEventListener('click', e => { const g = e.target.closest('[data-p]'); if (g){ const p = AGEBS[mapaAgeb].puntos.find(x => x.n === g.getAttribute('data-p')); toast(`Punto ${p.n}: ${p.ref}`, 3500); } });
+$('btnYoMapa').onclick = () => {
+  if (!('geolocation' in navigator)) return modal('Sin GPS', 'Este teléfono no permite tomar la ubicación.');
+  const b = $('btnYoMapa'); b.disabled = true; b.textContent = 'Buscando señal GPS…';
+  navigator.geolocation.getCurrentPosition(p => {
+    yoMapa = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy };
+    b.disabled = false; b.textContent = '📍 Actualizar mi ubicación'; renderMapa();
+  }, err => { b.disabled = false; b.textContent = '📍 Ver dónde estoy'; modal('No se pudo tomar la ubicación', errorGPS(err)); },
+  { enableHighAccuracy:true, timeout:25000, maximumAge:0 });
+};
+$('btnSync').onclick = () => sincronizar(false);
+$('btnConfig').onclick = pedirApi;
+$('btnSalir').onclick = () => modal('Cambiar de encuestador', 'Las encuestas pendientes no se pierden.', [
+  { t:'Sí, cambiar', fn: () => { sesion = null; localStorage.removeItem('sesion'); $('hdrUser').textContent='Villahermosa'; initLogin(); mostrar('scrLogin'); } },
+  { t:'Cancelar', cls:'sec' }]);
+$('btnPrev').onclick = () => {
+  if (pag === 0) return modal('¿Cancelar encuesta?', 'Se perderán las respuestas de esta entrevista.', [
+    { t:'Sí, cancelar', fn: irHome }, { t:'Seguir', cls:'sec' }]);
+  pag--; renderPagina();
+};
+$('btnNext').onclick = () => {
+  if (!validarPagina()) return;
+  if (pag < PAGINAS.length - 1){ pag++; renderPagina(); } else terminar();
+};
+window.addEventListener('online', () => { red(); sincronizar(true); });
+window.addEventListener('offline', red);
+setInterval(() => { if (navigator.onLine && pendientes().length) sincronizar(true); }, 60000);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+red();
+if (sesion && EQUIPOS[sesion.equipo]) { irHome(); sincronizar(true); }
+else { initLogin(); mostrar('scrLogin'); }
+</script>
+</body>
+</html>
