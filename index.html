@@ -185,7 +185,7 @@
    Pega aquí el link /exec de tu Apps Script, o abre la app una vez con
    ?api=LINK_EXEC  (el menú del Sheets te genera ese link).
    ========================================================= */
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwzpJHOM2NgitVIpqcDDRfeEF-gX1hAUb10OipQjOkkU_08UUl4Ey60UAngYkfLEZHx/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycby8hDKen1szpc9DviM9lw4xTvStbjcbpnNbEWa8wAI3Ls9m7Dok9IGzwxZ_93E-p9SS/exec';
 const CUOTA = 6;          // por sexo y por AGEB
 const RADIO_MAX = 250;    // metros máximos entre la vivienda y el punto de referencia
 const MAX_POR_CALLE = 2;  // entrevistas máximas por calle dentro de un AGEB
@@ -197,10 +197,13 @@ const EQUIPOS = {
   '2': { nombres: ['Francisco Javier Rosaldo Almeida','Yuliana Cámara Hernández','Yuluem H. Santos López','Agustín Z. Morales González'],
          agebs: [['1134','04'],['2359','03'],['1153','14'],['2344','19'],['1505','07'],['1929','31'],['1280','15'],['0812','23']] },
   '3': { nombres: ['Yessenia del C. Isidro Domínguez','Álvaro Fco. Rodríguez Sánchez','Selena Hernández Ortiz','Pedro Ramírez Gómez','Carmen Sánchez Garcia'],
-         agebs: [['0808','01'],['0140','21'],['1488','16'],['0776','12'],['1257','28'],['1539','02'],['1558','17'],['1238','06'],['S/N R/A Emiliano Zapata','—']] },
+         agebs: [['0808','01'],['0140','21'],['1488','16'],['0776','12'],['1257','28'],['1539','02'],['1558','17'],['1238','06']] },
   '4': { nombres: ['Erika Ble Garcia','José C. Vázquez Ricárdez','Jeanette Vázquez Sastre','Carlos Mario Castro Morales','Joel Barahona'],
          agebs: [['0511','22'],['0013','20'],['105A','26'],['1670','08'],['2170','32'],['1191','05'],['1666','30'],['2221','18']] }
 };
+/* AGEB compartidos: los pueden trabajar los 4 equipos (cuota 6H/6M compartida) */
+const AGEB_COMPARTIDOS = [['R/A E. ZAPATA','33'],['AV. SAMARKANDA','34'],['CARRIZAL','35']];
+function agebsDe(eq){ return (EQUIPOS[eq] ? EQUIPOS[eq].agebs : []).concat(AGEB_COMPARTIDOS); }
 /* Límites de AGEB y puntos de encuesta: vienen de datos.js (generado del KML del atlas) */
 
 /* ---------- Cuestionario ---------- */
@@ -368,11 +371,11 @@ function irHome(){
   $('stHoy').textContent = mios.filter(r => hoyStr(r.fechaEncuesta) === hoyStr()).length;
   $('stPend').textContent = pendientes().length;
   const c = conteos();
-  $('tbCuotas').innerHTML = EQUIPOS[sesion.equipo].agebs.map(([a, u]) => {
+  $('tbCuotas').innerHTML = agebsDe(sesion.equipo).map(([a, u]) => {
     const x = c[a] || { H:0, M:0 }, t = x.H + x.M;
     const cls = v => v >= CUOTA ? 'good' : '';
     const tieneMapa = !!AGEBS[a];
-    return `<tr class="${tieneMapa?'link':''}" ${tieneMapa?`data-mapa="${esc(a)}"`:''}><td><b>${esc(a)}</b><div class="small">Unidad ${u}${tieneMapa?' · ver mapa':''}</div><div class="bar"><i style="width:${Math.min(100, t/(CUOTA*2)*100)}%"></i></div></td>
+    return `<tr class="${tieneMapa?'link':''}" ${tieneMapa?`data-mapa="${esc(a)}"`:''}><td><b>${esc(a)}</b><div class="small">Unidad ${u}${AGEB_COMPARTIDOS.some(x=>x[0]===a)?' · todos los equipos':''}${tieneMapa?' · ver mapa':''}</div><div class="bar"><i style="width:${Math.min(100, t/(CUOTA*2)*100)}%"></i></div></td>
       <td class="${cls(x.H)}">${x.H}/${CUOTA}</td><td class="${cls(x.M)}">${x.M}/${CUOTA}</td><td><b>${t}</b>/12</td></tr>`;
   }).join('');
   const ts = LS.get('cuotas', {}).ts;
@@ -397,7 +400,7 @@ function renderPregunta(q){
   let h = `<div class="card" id="card_${q.id}"><label class="q"><span class="req">*</span> ${esc(q.label)}</label>`;
   if (q.tipo === 'ageb'){
     h += `<select id="inAgeb"><option value="">Selecciona el AGEB…</option>` +
-      EQUIPOS[sesion.equipo].agebs.map(([a,u]) => `<option value="${esc(a)}" ${resp.ageb===a?'selected':''}>${esc(a)}${u!=='—'?' · Unidad '+u:''}</option>`).join('') + `</select>`;
+      agebsDe(sesion.equipo).map(([a,u]) => `<option value="${esc(a)}" ${resp.ageb===a?'selected':''}>${esc(a)} · Unidad ${u}${AGEB_COMPARTIDOS.some(x=>x[0]===a)?' (compartido)':''}</option>`).join('') + `</select>`;
   } else if (q.tipo === 'gps'){
     h += `<div id="ubiBox"></div><button class="btn gps" id="btnGps" type="button">📍 Tomar ubicación actual</button><div class="gpsbox" id="gpsInfo"></div>
       <label class="q" style="margin-top:16px"><span class="req">*</span> Calle donde está la vivienda</label>
@@ -480,6 +483,7 @@ function ubicacionHTML(){
   if (!resp.ageb) return '<p class="small">Primero selecciona el AGEB para ver sus puntos.</p>';
   const A = AGEBS[resp.ageb];
   if (!A) return '<p class="small">Este lugar no tiene polígono ni puntos en el atlas. Solo toma la ubicación.</p>';
+  if (!A.puntos.length) return `<div class="small">AGEB sin puntos de referencia (compartido por todos los equipos): la entrevista debe quedar <b>dentro del polígono</b> y máximo ${MAX_POR_CALLE} por calle.</div>` + mapaSVG(resp.ageb, { yo: resp.gps });
   const hechos = puntosHechos(resp.ageb);
   let h = `<div class="small">Elige el punto de referencia (verde = ya usado). La entrevista va en una vivienda cerca del punto: máximo ${RADIO_MAX} m y máximo ${MAX_POR_CALLE} por calle.</div><div class="puntos">`;
   A.puntos.forEach(p => {
@@ -508,8 +512,9 @@ function gpsTexto(){
   if (A){
     const dentro = enPoligono(g.lat, g.lng, A.poly);
     resp.dentroAgeb = dentro ? 'Sí' : 'No';
-    t += '<br>' + (dentro ? '<span class="good">✓ Estás dentro del AGEB ' + esc(resp.ageb) + '</span>'
-                          : '<span class="bad">⚠ Estás FUERA del AGEB ' + esc(resp.ageb) + '</span>');
+    const lugar = 'del AGEB ' + esc(resp.ageb);
+    t += '<br>' + (dentro ? '<span class="good">✓ Estás dentro ' + lugar + '</span>'
+                          : '<span class="bad">⚠ Estás FUERA ' + lugar + '</span>');
     const P = A.puntos.find(p => p.n === resp.punto);
     if (P){
       resp.distPunto = distM([g.lat, g.lng], [P.lat, P.lng]);
@@ -580,9 +585,11 @@ function abrirMapa(a){
 }
 function renderMapa(){
   const A = AGEBS[mapaAgeb], hechos = puntosHechos(mapaAgeb);
-  $('mapaTitulo').textContent = `AGEB ${mapaAgeb} · Unidad ${A.unidad} · ${hechos.size}/${A.puntos.length} puntos hechos`;
+  $('mapaTitulo').textContent = !A.puntos.length ? `AGEB ${mapaAgeb} · Unidad ${A.unidad} · ${(conteos()[mapaAgeb]||{H:0,M:0}).H + (conteos()[mapaAgeb]||{H:0,M:0}).M}/12 encuestas (todos los equipos)`
+                                       : `AGEB ${mapaAgeb} · Unidad ${A.unidad} · ${hechos.size}/${A.puntos.length} puntos hechos`;
   $('mapaColonias').innerHTML = A.colonias.length ? '<b>Colonias de referencia:</b> ' + A.colonias.map(esc).join('<br>') : '';
   $('mapaBox').innerHTML = mapaSVG(mapaAgeb, { hechos, yo: yoMapa });
+  if (!A.puntos.length){ $('mapaLista').innerHTML = `<li><span class="tx">Este AGEB no tiene puntos de referencia y lo comparten los 4 equipos. Haz las entrevistas dentro del polígono, máximo ${MAX_POR_CALLE} por calle.<br><a href="${rutaGM({lat:A.centro[0],lng:A.centro[1]})}" target="_blank" rel="noopener">Cómo llegar ›</a></span></li>`; return; }
   $('mapaLista').innerHTML = A.puntos.map(p => {
     const ok = hechos.has(p.n);
     const d = yoMapa ? ` · ${distM([yoMapa.lat,yoMapa.lng],[p.lat,p.lng])} m` : '';
@@ -638,7 +645,8 @@ function validarPagina(){
   }
   if (pag === 0){
     const A = AGEBS[resp.ageb];
-    if (A && !resp.punto){
+    const conPuntos = A && A.puntos.length > 0;
+    if (conPuntos && !resp.punto){
       $('card_ubicacion').scrollIntoView({behavior:'smooth', block:'center'});
       toast('Elige el punto asignado donde haces la entrevista'); return false;
     }
@@ -673,7 +681,7 @@ function terminar(){
   const limpio = Object.assign({}, resp); delete limpio._fueraOk; delete limpio._puntoPropio;
   const r = Object.assign(limpio, {
     equipo: sesion.equipo, encuestador: sesion.encuestador,
-    unidad: (EQUIPOS[sesion.equipo].agebs.find(a => a[0] === resp.ageb) || [])[1] || '',
+    unidad: (agebsDe(sesion.equipo).find(a => a[0] === resp.ageb) || [])[1] || '',
     fechaEncuesta: new Date().toISOString(),
     dispositivo: navigator.userAgent.slice(0, 120)
   });
