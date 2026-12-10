@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que abra sin internet.
 // Si cambias index.html, sube el número de versión para forzar la actualización.
-const CACHE = 'encuesta2030-v3';
+const CACHE = 'encuesta2030-v5';
 const FILES = ['./', './index.html', './datos.js', './manifest.json', './logo.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
