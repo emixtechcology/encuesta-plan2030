@@ -185,20 +185,20 @@
    Pega aquí el link /exec de tu Apps Script, o abre la app una vez con
    ?api=LINK_EXEC  (el menú del Sheets te genera ese link).
    ========================================================= */
-const API_DEFAULT = 'https://script.google.com/macros/s/AKfycby8hDKen1szpc9DviM9lw4xTvStbjcbpnNbEWa8wAI3Ls9m7Dok9IGzwxZ_93E-p9SS/exec';
+const API_DEFAULT = 'https://script.google.com/macros/s/AKfycbwwkObKQu_Jkb5npc9lkLLbnLq7ZiQgDZxnAta1QkPa9maeAgnT9MBEBSdqog3wTTZ4/exec';
 const CUOTA = 6;          // por sexo y por AGEB
 const RADIO_MAX = 250;    // metros máximos entre la vivienda y el punto de referencia
 const MAX_POR_CALLE = 2;  // entrevistas máximas por calle dentro de un AGEB
 
 /* ---------- Catálogo de equipos (documento "Equipos para realizar la encuesta") ---------- */
 const EQUIPOS = {
-  '1': { nombres: ['Michelle Itzel Martínez Martínez','Liliana Almeida Aguitar','Rubén Padrón Garcia','Elizabeth Oropeza Manzur'],
+ '1': { nombres: ['Michelle Itzel Martínez Martínez','Liliana Almeida Aguitar','Rubén Padrón Garcia'],
          agebs: [['2611','10'],['219A','09'],['1365','29'],['1098','27'],['0850','13'],['087A','24'],['0899','25'],['0244','11']] },
-  '2': { nombres: ['Francisco Javier Rosaldo Almeida','Yuliana Cámara Hernández','Yuluem H. Santos López','Agustín Z. Morales González'],
+  '2': { nombres: ['Yuliana Cámara Hernández','Pedro Ramírez Gómez','Carlos Mario Castro Morales'],
          agebs: [['1134','04'],['2359','03'],['1153','14'],['2344','19'],['1505','07'],['1929','31'],['1280','15'],['0812','23']] },
-  '3': { nombres: ['Yessenia del C. Isidro Domínguez','Álvaro Fco. Rodríguez Sánchez','Selena Hernández Ortiz','Pedro Ramírez Gómez','Carmen Sánchez Garcia'],
+  '3': { nombres: ['Selena Hernández Ortiz','Clara Pimienta Clavel','Carmen Sánchez Garcia'],
          agebs: [['0808','01'],['0140','21'],['1488','16'],['0776','12'],['1257','28'],['1539','02'],['1558','17'],['1238','06']] },
-  '4': { nombres: ['Erika Ble Garcia','José C. Vázquez Ricárdez','Jeanette Vázquez Sastre','Carlos Mario Castro Morales','Joel Barahona'],
+  '4': { nombres: ['José C. Vázquez Ricárdez','Jeanette Vázquez Sastre','Joel Barahona'],
          agebs: [['0511','22'],['0013','20'],['105A','26'],['1670','08'],['2170','32'],['1191','05'],['1666','30'],['2221','18']] }
 };
 /* AGEB compartidos: los pueden trabajar los 4 equipos (cuota 6H/6M compartida) */
