@@ -360,6 +360,7 @@ function initLogin(){
     if (!eq || !en) return toast('Elige equipo y nombre');
     sesion = { equipo: eq, encuestador: en }; LS.set('sesion', sesion);
     irHome();
+    sincronizar(true);   // baja el avance del equipo al entrar
   };
 }
 
